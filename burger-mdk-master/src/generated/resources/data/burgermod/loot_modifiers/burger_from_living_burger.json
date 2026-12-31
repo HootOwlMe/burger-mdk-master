@@ -2,8 +2,8 @@
   "type": "burgermod:add_item",
   "conditions": [
     {
-      "condition": "forge:loot_table_id",
-      "loot_table_id": "minecraft:entities/living_burger"
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "burgermod:entities/living_burger"
     }
   ],
   "item": "burgermod:burger"

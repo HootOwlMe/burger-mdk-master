@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "b": {
+      "item": "burgermod:burger"
+    }
+  },
+  "pattern": [
+    "bb"
+  ],
+  "result": {
+    "count": 1,
+    "id": "burgermod:burger_pressure_plate"
+  }
+}

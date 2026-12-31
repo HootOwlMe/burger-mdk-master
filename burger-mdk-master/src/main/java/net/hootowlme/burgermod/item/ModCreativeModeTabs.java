@@ -15,16 +15,16 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class ModCreativeModeTabs {
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, BurgerMod.MOD_ID);
 
 
-    public static  final RegistryObject<CreativeModeTab> BURGER_TAB = CREATIVE_MODE_TABS.register("burger_tab",() -> CreativeModeTab.builder().icon(() -> new ItemStack(ModItems.BURGER.get()))
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> BURGER_TAB = CREATIVE_MODE_TABS.register("burger_tab",() -> CreativeModeTab.builder().icon(() -> new ItemStack(ModItems.BURGER.get()))
             .title(Component.translatable("creativetab.burger_tab"))
             .displayItems((pParameters, pOutput) -> {
                 pOutput.accept(ModItems.BURGER.get());

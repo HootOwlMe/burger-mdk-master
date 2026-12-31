@@ -18,7 +18,7 @@ public class LivingBurgerRenderer extends MobRenderer<LivingBurgerEntity, Living
 
     @Override
     public ResourceLocation getTextureLocation(LivingBurgerEntity pEntity) {
-        return new ResourceLocation(BurgerMod.MOD_ID, "textures/entity/living_burger/living_burger.png");
+        return ResourceLocation.fromNamespaceAndPath(BurgerMod.MOD_ID, "textures/entity/living_burger/living_burger.png");
     }
 
     @Override

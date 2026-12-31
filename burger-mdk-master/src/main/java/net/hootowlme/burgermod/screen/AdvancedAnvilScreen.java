@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 
 public class AdvancedAnvilScreen extends AbstractContainerScreen<AdvancedAnvilMenu> {
 
-    private static final ResourceLocation TEXTURE = new ResourceLocation(BurgerMod.MOD_ID, "textures/gui/advanced_anvil_gui.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(BurgerMod.MOD_ID, "textures/gui/advanced_anvil_gui.png");
 
     public AdvancedAnvilScreen(AdvancedAnvilMenu pMenu, Inventory pPlayerInventory, Component pTitle){
         super(pMenu, pPlayerInventory, pTitle);
@@ -49,7 +49,7 @@ public class AdvancedAnvilScreen extends AbstractContainerScreen<AdvancedAnvilMe
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float pPartialTick) {
-        renderBackground(guiGraphics);
+        renderBackground(guiGraphics, mouseX, mouseY, pPartialTick);
         super.render(guiGraphics, mouseX, mouseY, pPartialTick);
         renderTooltip(guiGraphics, mouseX, mouseY);
     }

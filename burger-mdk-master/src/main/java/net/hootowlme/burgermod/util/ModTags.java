@@ -1,7 +1,6 @@
 package net.hootowlme.burgermod.util;
 
 import net.hootowlme.burgermod.BurgerMod;
-import net.minecraft.client.tutorial.Tutorial;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -20,7 +19,7 @@ public class ModTags {
 
 
         private static TagKey<Block> tag(String name){
-            return BlockTags.create(new ResourceLocation(BurgerMod.MOD_ID, name));
+            return BlockTags.create(ResourceLocation.fromNamespaceAndPath(BurgerMod.MOD_ID, name));
         }
     }
 
@@ -39,7 +38,7 @@ public class ModTags {
 
 
         private static TagKey<Item> tag(String name){
-            return ItemTags.create(new ResourceLocation(BurgerMod.MOD_ID, name));
+            return ItemTags.create(ResourceLocation.fromNamespaceAndPath(BurgerMod.MOD_ID, name));
         }
 
     }

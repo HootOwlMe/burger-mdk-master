@@ -1,36 +1,33 @@
 package net.hootowlme.burgermod.recipe;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.hootowlme.burgermod.BurgerMod;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
-public class AdvancedAnvilRecipe implements Recipe<SimpleContainer> {
+public class AdvancedAnvilRecipe implements Recipe<RecipeInput> {
 
         private final NonNullList<Ingredient> inputItems;
         private final ItemStack output;
-        private final ResourceLocation id;
 
-    public AdvancedAnvilRecipe(NonNullList<Ingredient> inputItems, ItemStack output, ResourceLocation id) {
+    public AdvancedAnvilRecipe(NonNullList<Ingredient> inputItems, ItemStack output) {
         this.inputItems = inputItems;
         this.output = output;
-        this.id = id;
     }
 
     @Override
-    public boolean matches(SimpleContainer simpleContainer, Level level) {
+    public boolean matches(RecipeInput input, Level level) {
 
-        if(level.isClientSide()) {
+        if(level.isClientSide() || !(input instanceof SimpleContainer simpleContainer)) {
             return false;
         }
 
@@ -38,7 +35,7 @@ public class AdvancedAnvilRecipe implements Recipe<SimpleContainer> {
     }
 
     @Override
-    public ItemStack assemble(SimpleContainer simpleContainer, RegistryAccess registryAccess) {
+    public ItemStack assemble(RecipeInput input, HolderLookup.Provider registryAccess) {
         return output.copy();
     }
 
@@ -48,13 +45,8 @@ public class AdvancedAnvilRecipe implements Recipe<SimpleContainer> {
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess registryAccess) {
+    public ItemStack getResultItem(HolderLookup.Provider registryAccess) {
         return output.copy();
-    }
-
-    @Override
-    public ResourceLocation getId() {
-        return id;
     }
 
     @Override
@@ -67,48 +59,46 @@ public class AdvancedAnvilRecipe implements Recipe<SimpleContainer> {
         return Type.INSTANCE;
     }
 
-    public static class Type implements RecipeType<AdvancedAnvilRecipe>{
-        public static final Type INSTANCE = new Type();
+    @Override
+    public NonNullList<Ingredient> getIngredients() {
+        return inputItems;
+    }
+
+    public static class Type {
+        public static final RecipeType<AdvancedAnvilRecipe> INSTANCE = RecipeType.simple(ResourceLocation.fromNamespaceAndPath(BurgerMod.MOD_ID, "advanced_anvil_enchanting"));
         public static final String ID = "advanced_anvil_enchanting";
     }
 
     public static class Serializer implements RecipeSerializer<AdvancedAnvilRecipe>{
         public static final Serializer INSTANCE = new Serializer();
-        public static final ResourceLocation ID = new ResourceLocation(BurgerMod.MOD_ID,"advanced_anvil_enchanting");
+
         @Override
-        public AdvancedAnvilRecipe fromJson(ResourceLocation resourceLocation, JsonObject jsonObject) {
-            ItemStack output = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(jsonObject,"output"));
-            JsonArray ingredients = GsonHelper.getAsJsonArray(jsonObject, "ingredients");
-            NonNullList<Ingredient> inputs = NonNullList.withSize(2,Ingredient.EMPTY);
-
-            for (int i = 0; i < inputs.size(); i++){
-                inputs.set(i,Ingredient.fromJson(ingredients.get(i)));
-            }
-
-            return new AdvancedAnvilRecipe(inputs,output,resourceLocation);
+        public MapCodec<AdvancedAnvilRecipe> codec() {
+            return RecordCodecBuilder.mapCodec(inst -> inst.group(
+                    Ingredient.CODEC_NONEMPTY.listOf().fieldOf("ingredients").forGetter(recipe -> recipe.inputItems.stream().toList()),
+                    ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output)
+            ).apply(inst, (ingredients, output) -> { NonNullList<Ingredient> inputs = NonNullList.create(); inputs.addAll(ingredients); return new AdvancedAnvilRecipe(inputs, output); }));
         }
 
         @Override
-        public @Nullable AdvancedAnvilRecipe fromNetwork(ResourceLocation resourceLocation, FriendlyByteBuf friendlyByteBuf) {
-            NonNullList<Ingredient> inputs = NonNullList.withSize(friendlyByteBuf.readInt(),Ingredient.EMPTY);
-
-            for (int i = 0; i < inputs.size(); i++){
-                inputs.set(i,Ingredient.fromNetwork(friendlyByteBuf));
-            }
-            ItemStack output = friendlyByteBuf.readItem();
-            return new AdvancedAnvilRecipe(inputs,output,resourceLocation);
-        }
-
-        @Override
-        public void toNetwork(FriendlyByteBuf friendlyByteBuf, AdvancedAnvilRecipe advancedAnvilRecipe) {
-
-            friendlyByteBuf.writeInt(advancedAnvilRecipe.inputItems.size());
-            for (Ingredient ingredient : advancedAnvilRecipe.getIngredients()){
-                ingredient.toNetwork(friendlyByteBuf);
-            }
-
-            friendlyByteBuf.writeItemStack(advancedAnvilRecipe.getResultItem(null),false);
-
+        public StreamCodec<RegistryFriendlyByteBuf, AdvancedAnvilRecipe> streamCodec() {
+            return StreamCodec.of(
+                    (buf, recipe) -> {
+                        buf.writeInt(recipe.inputItems.size());
+                        for (Ingredient ingredient : recipe.inputItems) {
+                            Ingredient.CONTENTS_STREAM_CODEC.encode(buf, ingredient);
+                        }
+                        ItemStack.STREAM_CODEC.encode(buf, recipe.getResultItem(null));
+                    },
+                    buf -> {
+                        NonNullList<Ingredient> inputs = NonNullList.withSize(buf.readInt(), Ingredient.EMPTY);
+                        for (int i = 0; i < inputs.size(); i++) {
+                            inputs.set(i, Ingredient.CONTENTS_STREAM_CODEC.decode(buf));
+                        }
+                        ItemStack output = ItemStack.STREAM_CODEC.decode(buf);
+                        return new AdvancedAnvilRecipe(inputs, output);
+                    }
+            );
         }
     }
 

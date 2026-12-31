@@ -1,11 +1,10 @@
 package net.hootowlme.burgermod.block.entity;
 
-import net.hootowlme.burgermod.enchantment.ModEnchantments;
-import net.hootowlme.burgermod.recipe.AdvancedAnvilRecipe;
 import net.hootowlme.burgermod.screen.AdvancedAnvilMenu;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
@@ -16,15 +15,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.enchantment.*;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -38,8 +35,6 @@ public class AdvancedAnvilBlockEntity extends BlockEntity implements MenuProvide
     private static int RIGHT_INPUT_SLOT = 1;
     private static int OUTPUT_SLOT = 2;
     private static int COST_SLOT = 3;
-
-    private LazyOptional<IItemHandler> lazyItemHandler = LazyOptional.empty();
 
     protected final ContainerData data;
     private int progress = 0;
@@ -73,24 +68,8 @@ public class AdvancedAnvilBlockEntity extends BlockEntity implements MenuProvide
 
     }
 
-    @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap == ForgeCapabilities.ITEM_HANDLER){
-            return lazyItemHandler.cast();
-        }
-        return super.getCapability(cap, side);
-    }
-
-    @Override
-    public void onLoad() {
-        super.onLoad();
-        lazyItemHandler = LazyOptional.of(() -> itemHandler);
-    }
-
-    @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        lazyItemHandler.invalidate();
+    public IItemHandler getItemHandler() {
+        return itemHandler;
     }
 
     public void drops(){
@@ -116,16 +95,16 @@ public class AdvancedAnvilBlockEntity extends BlockEntity implements MenuProvide
 
 
     @Override
-    protected void saveAdditional(CompoundTag pTag) {
-        pTag.put("inventory", itemHandler.serializeNBT());
+    protected void saveAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
+        pTag.put("inventory", itemHandler.serializeNBT(pRegistries));
         pTag.putInt("advanced_anvil_progress", progress);
-        super.saveAdditional(pTag);
+        super.saveAdditional(pTag, pRegistries);
     }
 
     @Override
-    public void load(CompoundTag pTag) {
-        super.load(pTag);
-        itemHandler.deserializeNBT(pTag.getCompound("inventory"));
+    protected void loadAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
+        super.loadAdditional(pTag, pRegistries);
+        itemHandler.deserializeNBT(pRegistries, pTag.getCompound("inventory"));
         progress = pTag.getInt("advanced_anvil_progress");
     }
 
@@ -161,29 +140,26 @@ public class AdvancedAnvilBlockEntity extends BlockEntity implements MenuProvide
             result.setDamageValue(leftInputItem.getDamageValue());
         }
 
-        if (leftInputItem.hasTag() && !leftInputItem.is(Items.ENCHANTED_BOOK)){
-            if(leftInputItem.getTagElement("Trim") != null){
-                CompoundTag trimTag1 = leftInputItem.getTagElement("Trim");
-                result.addTagElement("Trim", trimTag1);
+        if (!leftInputItem.is(Items.ENCHANTED_BOOK)){
+            var trim = leftInputItem.getComponents().get(DataComponents.TRIM);
+            if (trim != null){
+                result.set(DataComponents.TRIM, trim);
             }
-            CompoundTag newTag = leftInputItem.getTag().copy();
-            result.setTag(newTag);
-            result.removeTagKey("Enchantments");
         }
 
-        Map<Enchantment,Integer> leftBookEnchants = new HashMap<>();
+        Map<Holder<Enchantment>, Integer> leftBookEnchants = new HashMap<>();
         if (leftInputItem.is(Items.ENCHANTED_BOOK)){
-             leftBookEnchants = EnchantmentHelper.getEnchantments(leftInputItem);
+             leftBookEnchants = enchantmentMap(leftInputItem.getEnchantments());
         }
 
-        Map<Enchantment,Integer> rightBookEnchants = new HashMap<>();
+        Map<Holder<Enchantment>, Integer> rightBookEnchants = new HashMap<>();
         if (rightInputItem.is(Items.ENCHANTED_BOOK)){
-            rightBookEnchants = EnchantmentHelper.getEnchantments(rightInputItem);
+            rightBookEnchants = enchantmentMap(rightInputItem.getEnchantments());
         }
 
-        Map<Enchantment,Integer> leftEnchants = leftInputItem.getAllEnchantments();
-        Map<Enchantment,Integer> rightEnchants = rightInputItem.getAllEnchantments();
-        Map<Enchantment, Integer> combinedMap1 = combineMaps(leftEnchants, rightEnchants);
+        Map<Holder<Enchantment>, Integer> leftEnchants = enchantmentMap(leftInputItem.getEnchantments());
+        Map<Holder<Enchantment>, Integer> rightEnchants = enchantmentMap(rightInputItem.getEnchantments());
+        Map<Holder<Enchantment>, Integer> combinedMap1 = combineMaps(leftEnchants, rightEnchants);
 
         if (!leftBookEnchants.isEmpty()){
             combinedMap1 = combineMaps(combinedMap1,leftBookEnchants);
@@ -202,29 +178,27 @@ public class AdvancedAnvilBlockEntity extends BlockEntity implements MenuProvide
         }
 
 
-        //RECIPE CODE - NOT USED FOR THIS BlockEntity
-        //Optional<AdvancedAnvilRecipe> recipe = getCurrentRecipe();
-        //ItemStack result1 = recipe.get().getResultItem(getLevel().registryAccess());
-        //ItemStack result = new ItemStack(ModItems.BURGER_SWORD.get(),1);
-        //this.itemHandler.extractItem(LEFT_INPUT_SLOT,1,false);
-        //this.itemHandler.extractItem(RIGHT_INPUT_SLOT,1,false);
-        //this.itemHandler.setStackInSlot(OUTPUT_SLOT, new ItemStack(result1.getItem(),
-               // this.itemHandler.getStackInSlot(OUTPUT_SLOT).getCount() + result1.getCount()));
-
     }
 
+    private static Map<Holder<Enchantment>, Integer> enchantmentMap(ItemEnchantments enchantments) {
+        Map<Holder<Enchantment>, Integer> map = new HashMap<>();
+        for (Holder<Enchantment> holder : enchantments.keySet()) {
+            map.put(holder, enchantments.getLevel(holder));
+        }
+        return map;
+    }
 
-    public static Map<Enchantment, Integer> combineMaps(Map<Enchantment, Integer> map1, Map<Enchantment, Integer> map2) {
-        HashMap<Enchantment, Integer> result = new HashMap<>();
+    public static Map<Holder<Enchantment>, Integer> combineMaps(Map<Holder<Enchantment>, Integer> map1, Map<Holder<Enchantment>, Integer> map2) {
+        HashMap<Holder<Enchantment>, Integer> result = new HashMap<>();
 
 
-        for (Map.Entry<Enchantment, Integer> entry : map1.entrySet()) {
+        for (Map.Entry<Holder<Enchantment>, Integer> entry : map1.entrySet()) {
             result.put(entry.getKey(), entry.getValue());
         }
 
 
-        for (Map.Entry<Enchantment, Integer> entry : map2.entrySet()) {
-            Enchantment key = entry.getKey();
+        for (Map.Entry<Holder<Enchantment>, Integer> entry : map2.entrySet()) {
+            Holder<Enchantment> key = entry.getKey();
             Integer value = entry.getValue();
 
 
@@ -246,10 +220,6 @@ public class AdvancedAnvilBlockEntity extends BlockEntity implements MenuProvide
         return result;
     }
 
-    private boolean isEnchantedBook(ItemStack item, Enchantment enchantment, int level){
-        return item.areShareTagsEqual(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment,level)));
-    }
-
     private boolean progresssFinished() {
         return progress >= maxProgress;
     }
@@ -261,35 +231,11 @@ public class AdvancedAnvilBlockEntity extends BlockEntity implements MenuProvide
 
     private boolean hasRecipe() {
 
-
-        //boolean hasCraftingItem = this.itemHandler.getStackInSlot(LEFT_INPUT_SLOT).getItem() == ModItems.BURGER_SWORD.get();
         boolean hasCraftingItem = !this.itemHandler.getStackInSlot(LEFT_INPUT_SLOT).isEmpty();
 
-        //ItemStack result = new ItemStack(ModItems.BURGER_SWORD.get());
         ItemStack result = this.itemHandler.getStackInSlot(LEFT_INPUT_SLOT);
 
         return hasCraftingItem && canInsertAmountIntoOutputSlot(result.getCount()) && canInsertItemIntoOutputSlot(result.getItem());
-
-        /*
-        Optional<AdvancedAnvilRecipe> recipe = getCurrentRecipe();
-
-        if(recipe.isEmpty()){
-            return false;
-        }
-        ItemStack result = recipe.get().getResultItem(getLevel().registryAccess());
-
-        return canInsertAmountIntoOutputSlot(result.getCount()) && canInsertItemIntoOutputSlot(result.getItem());
-
-         */
-    }
-
-    private Optional<AdvancedAnvilRecipe> getCurrentRecipe(){
-        SimpleContainer inventory = new SimpleContainer(this.itemHandler.getSlots());
-        for(int i = 0; i < itemHandler.getSlots(); i++){
-            inventory.setItem(i,this.itemHandler.getStackInSlot(i));
-        }
-
-        return this.level.getRecipeManager().getRecipeFor(AdvancedAnvilRecipe.Type.INSTANCE, inventory, level);
     }
 
     private boolean canInsertItemIntoOutputSlot(Item item) {

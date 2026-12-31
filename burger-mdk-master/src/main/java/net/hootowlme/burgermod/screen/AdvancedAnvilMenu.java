@@ -2,15 +2,14 @@ package net.hootowlme.burgermod.screen;
 
 import net.hootowlme.burgermod.block.ModBlocks;
 import net.hootowlme.burgermod.block.entity.AdvancedAnvilBlockEntity;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.SlotItemHandler;
+import net.neoforged.neoforge.items.SlotItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 public class AdvancedAnvilMenu extends AbstractContainerMenu {
@@ -19,7 +18,7 @@ public class AdvancedAnvilMenu extends AbstractContainerMenu {
     private final Level level;
     private final ContainerData data;
 
-    public AdvancedAnvilMenu(int pContainerId, Inventory inv, FriendlyByteBuf extraData){
+    public AdvancedAnvilMenu(int pContainerId, Inventory inv, RegistryFriendlyByteBuf extraData){
         this(pContainerId,inv,inv.player.level().getBlockEntity(extraData.readBlockPos()),new SimpleContainerData(4));
     }
 
@@ -33,13 +32,10 @@ public class AdvancedAnvilMenu extends AbstractContainerMenu {
         addPlayerInventory(inv);
         addPlayerHotbar(inv);
 
-        this.blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(iItemHandler -> {
-            this.addSlot(new SlotItemHandler(iItemHandler,0,27,47));
-            this.addSlot(new SlotItemHandler(iItemHandler,1,76,47));
-            this.addSlot(new SlotItemHandler(iItemHandler,2,134,47));
-            this.addSlot(new SlotItemHandler(iItemHandler,3,134,18));
-
-        });
+        this.addSlot(new SlotItemHandler(this.blockEntity.getItemHandler(),0,27,47));
+        this.addSlot(new SlotItemHandler(this.blockEntity.getItemHandler(),1,76,47));
+        this.addSlot(new SlotItemHandler(this.blockEntity.getItemHandler(),2,134,47));
+        this.addSlot(new SlotItemHandler(this.blockEntity.getItemHandler(),3,134,18));
 
         addDataSlots(data);
 

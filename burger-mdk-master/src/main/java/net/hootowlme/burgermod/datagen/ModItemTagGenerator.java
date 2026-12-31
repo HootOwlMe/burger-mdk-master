@@ -15,8 +15,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
@@ -40,7 +40,6 @@ public class ModItemTagGenerator extends ItemTagsProvider {
                         );
 
 
-        this.tag(ItemTags.MUSIC_DISCS).add(ModItems.SCHEMING_WEASEL_DISC.get());
         this.tag(ItemTags.CREEPER_DROP_MUSIC_DISCS).add(ModItems.SCHEMING_WEASEL_DISC.get());
 
 

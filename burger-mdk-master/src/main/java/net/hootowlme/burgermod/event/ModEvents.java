@@ -2,50 +2,36 @@ package net.hootowlme.burgermod.event;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.hootowlme.burgermod.BurgerMod;
-import net.hootowlme.burgermod.block.ModBlocks;
 import net.hootowlme.burgermod.enchantment.ModEnchantments;
-import net.hootowlme.burgermod.entity.ModEntities;
-import net.hootowlme.burgermod.entity.custom.SlendermanEntity;
 import net.hootowlme.burgermod.item.ModItems;
-import net.hootowlme.burgermod.util.ModTags;
 import net.hootowlme.burgermod.villager.ModVillagers;
-import net.minecraft.core.BlockPos;
-import net.minecraft.data.tags.TagsProvider;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.*;
-import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.event.AnvilUpdateEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.entity.living.LivingFallEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.event.village.VillagerTradesEvent;
-import net.minecraftforge.event.village.WandererTradesEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.server.level.ServerLevel;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.village.VillagerTradesEvent;
+import net.neoforged.neoforge.event.village.WandererTradesEvent;
 
-import java.awt.print.Book;
 import java.util.List;
-import java.util.function.Predicate;
 
-@Mod.EventBusSubscriber(modid = BurgerMod.MOD_ID)
+@EventBusSubscriber(modid = BurgerMod.MOD_ID)
 public class ModEvents {
 
 
@@ -57,7 +43,7 @@ public class ModEvents {
 
             trades.get(2).add((pTrader, pRandom) -> new MerchantOffer(
 
-                    new ItemStack(Items.BREAD,2),
+                    new ItemCost(Items.BREAD, 2),
                     new ItemStack(ModItems.BURGER.get(),2),
                     15,100, 0.02f));
 
@@ -68,7 +54,7 @@ public class ModEvents {
 
             trades.get(1).add((pTrader, pRandom) -> new MerchantOffer(
 
-                    new ItemStack(ModItems.BURGER.get(),1),
+                    new ItemCost(ModItems.BURGER.get(), 1),
                     new ItemStack(Items.DIAMOND,5),
                     10,8, 0.02f));
 
@@ -76,49 +62,37 @@ public class ModEvents {
 
         if(event.getType() == VillagerProfession.LIBRARIAN) {
             Int2ObjectMap<List<VillagerTrades.ItemListing>> trades = event.getTrades();
-            ItemStack unbreakingLvl5 = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.UNBREAKING,5));
 
             trades.get(5).add((pTrader, pRandom) -> new MerchantOffer(
-                    new ItemStack(Items.EMERALD,12),
-                    unbreakingLvl5,
+                    new ItemCost(Items.EMERALD, 12),
+                    EnchantedBookItem.createForEnchantment(new EnchantmentInstance(vanillaEnchantment(pTrader, Enchantments.UNBREAKING),5)),
                     5,20, 0.02f));
         }
 
         if(event.getType() == ModVillagers.BURGER_MASTER.get()) {
             Int2ObjectMap<List<VillagerTrades.ItemListing>> trades = event.getTrades();
-            ItemStack mending3 = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.MENDING,3));
-            //mending3.enchant(Enchantments.MENDING,3);
-
-
-            ItemStack sharp10 = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.SHARPNESS,10));
-            //sharp10.enchant(Enchantments.SHARPNESS,10);
-
-
-            ItemStack prot10 = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.ALL_DAMAGE_PROTECTION,10));
-            //prot10.enchant(Enchantments.ALL_DAMAGE_PROTECTION,10);
-
 
             ItemStack burger = new ItemStack(ModItems.BURGER.get(),2);
             ItemStack dirt = new ItemStack(Items.DIRT,2);
 
             trades.get(1).add((pTrader, pRandom) -> new MerchantOffer(
-                    new ItemStack(ModItems.BURGER.get(),64),
-                    mending3,
+                    new ItemCost(ModItems.BURGER.get(), 64),
+                    EnchantedBookItem.createForEnchantment(new EnchantmentInstance(vanillaEnchantment(pTrader, Enchantments.MENDING),3)),
                     5,20, 0.02f));
             trades.get(2).add((pTrader, pRandom) -> new MerchantOffer(
-                    new ItemStack(ModItems.BURGER.get(),64),
-                    sharp10,
+                    new ItemCost(ModItems.BURGER.get(), 64),
+                    EnchantedBookItem.createForEnchantment(new EnchantmentInstance(vanillaEnchantment(pTrader, Enchantments.SHARPNESS),10)),
                     5,20, 0.02f));
             trades.get(3).add((pTrader, pRandom) -> new MerchantOffer(
-                    new ItemStack(ModItems.BURGER.get(),64),
-                    prot10,
+                    new ItemCost(ModItems.BURGER.get(), 64),
+                    EnchantedBookItem.createForEnchantment(new EnchantmentInstance(vanillaEnchantment(pTrader, Enchantments.PROTECTION),10)),
                     5,20, 0.02f));
             trades.get(4).add((pTrader, pRandom) -> new MerchantOffer(
-                    new ItemStack(ModItems.BURGER.get(),64),
+                    new ItemCost(ModItems.BURGER.get(), 64),
                     dirt,
                     5,20, 0.02f));
             trades.get(5).add((pTrader, pRandom) -> new MerchantOffer(
-                    new ItemStack(ModItems.BURGER.get(),1),
+                    new ItemCost(ModItems.BURGER.get(), 1),
                     burger, 99999999,20, 0.02f));
         }
     }
@@ -131,10 +105,34 @@ public class ModEvents {
         List<VillagerTrades.ItemListing> rareTrades = event.getRareTrades();
 
         genericTrades.add((pTrader, pRandom) -> new MerchantOffer(
-           new ItemStack(Items.EMERALD, 5),
+           new ItemCost(Items.EMERALD, 5),
            new ItemStack(ModItems.FRIES.get(), 16),
                 10, 50, 0.2f));
 
+    }
+
+    private static Holder<net.minecraft.world.item.enchantment.Enchantment> vanillaEnchantment(net.minecraft.world.entity.Entity pTrader, ResourceKey<net.minecraft.world.item.enchantment.Enchantment> key) {
+        return pTrader.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
+    }
+
+    // Lightning Striker used to live in Enchantment#doPostAttack, which no longer
+    // exists in 1.21.1 (enchantments are data-driven records). Re-implement it
+    // here: when a player with a Lightning Striker helmet attacks, strike the
+    // target with one (level 1) or two (level 2) lightning bolts.
+    @SubscribeEvent
+    public static void onAttackEntity(AttackEntityEvent event) {
+        Player player = event.getEntity();
+        Entity target = event.getTarget();
+        if (player.level().isClientSide() || !(player.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        int level = ModEnchantments.getLevel(player.level(), ModEnchantments.LIGHTNING_STRIKER, player);
+        if (level <= 0) {
+            return;
+        }
+        for (int i = 0; i < level; i++) {
+            EntityType.LIGHTNING_BOLT.spawn(serverLevel, target.blockPosition(), MobSpawnType.TRIGGERED);
+        }
     }
 
 

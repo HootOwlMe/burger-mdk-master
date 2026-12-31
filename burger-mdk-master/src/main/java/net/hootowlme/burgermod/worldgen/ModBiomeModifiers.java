@@ -1,27 +1,19 @@
 package net.hootowlme.burgermod.worldgen;
 
-import io.netty.bootstrap.Bootstrap;
 import net.hootowlme.burgermod.BurgerMod;
 import net.hootowlme.burgermod.entity.ModEntities;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.BiomeDefaultFeatures;
-import net.minecraft.data.worldgen.BootstapContext;
-import net.minecraft.data.worldgen.biome.OverworldBiomes;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.util.random.Weight;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.levelgen.GenerationStep;
-import net.minecraftforge.common.world.BiomeModifier;
-import net.minecraftforge.common.world.ForgeBiomeModifiers;
-import net.minecraftforge.common.world.MobSpawnSettingsBuilder;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.world.BiomeModifier;
+import net.neoforged.neoforge.common.world.BiomeModifiers;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.util.List;
 
@@ -38,39 +30,38 @@ public class ModBiomeModifiers {
 
 
 
-    public static void bootstrap(BootstapContext<BiomeModifier> context){
+    public static void bootstrap(BootstrapContext<BiomeModifier> context){
         var placedFeatures = context.lookup(Registries.PLACED_FEATURE);
 
         var biomes = context.lookup(Registries.BIOME);
 
 
-        MobSpawnSettings.Builder spawnBuilder = new MobSpawnSettings.Builder();
         MobSpawnSettings.SpawnerData livingBurgerSpawnData = new MobSpawnSettings.SpawnerData(ModEntities.LIVING_BURGER.get(),10,1,3);
         MobSpawnSettings.SpawnerData slendermanSpawnData = new MobSpawnSettings.SpawnerData(ModEntities.SLENDERMAN.get(),1,1,1);
 
 
 
 
-        context.register(ADD_LIVING_BURGER_SPAWN1, new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
+        context.register(ADD_LIVING_BURGER_SPAWN1, new BiomeModifiers.AddSpawnsBiomeModifier(
                 biomes.getOrThrow(BiomeTags.IS_FOREST), List.of(livingBurgerSpawnData)));
 
-        context.register(ADD_LIVING_BURGER_SPAWN2, new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
+        context.register(ADD_LIVING_BURGER_SPAWN2, new BiomeModifiers.AddSpawnsBiomeModifier(
                 biomes.getOrThrow(BiomeTags.IS_HILL), List.of(livingBurgerSpawnData)));
 
-        context.register(ADD_LIVING_BURGER_SPAWN, new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
+        context.register(ADD_LIVING_BURGER_SPAWN, new BiomeModifiers.AddSpawnsBiomeModifier(
                 biomes.getOrThrow(BiomeTags.HAS_VILLAGE_PLAINS), List.of(livingBurgerSpawnData)));
 
 
 
-        context.register(ADD_SLENDERMAN, new ForgeBiomeModifiers.AddSpawnsBiomeModifier(
+        context.register(ADD_SLENDERMAN, new BiomeModifiers.AddSpawnsBiomeModifier(
                 biomes.getOrThrow(BiomeTags.IS_FOREST), List.of(slendermanSpawnData)));
 
-        context.register(ADD_BURGER_ORE, new ForgeBiomeModifiers.AddFeaturesBiomeModifier(
+        context.register(ADD_BURGER_ORE, new BiomeModifiers.AddFeaturesBiomeModifier(
                 biomes.getOrThrow(BiomeTags.IS_OVERWORLD),
                 HolderSet.direct(placedFeatures.getOrThrow(ModPlaceFeatures.BURGER_ORE_PLACED_KEY)),
                 GenerationStep.Decoration.UNDERGROUND_ORES));
 
-        context.register(ADD_END_BURGER_ORE, new ForgeBiomeModifiers.AddFeaturesBiomeModifier(
+        context.register(ADD_END_BURGER_ORE, new BiomeModifiers.AddFeaturesBiomeModifier(
                 biomes.getOrThrow(BiomeTags.IS_END),
                 HolderSet.direct(placedFeatures.getOrThrow(ModPlaceFeatures.END_BURGER_ORE_PLACED_KEY)),
                 GenerationStep.Decoration.UNDERGROUND_ORES));
@@ -78,7 +69,7 @@ public class ModBiomeModifiers {
     }
 
     private static ResourceKey<BiomeModifier> registerKey(String name){
-        return ResourceKey.create(ForgeRegistries.Keys.BIOME_MODIFIERS, new ResourceLocation(BurgerMod.MOD_ID, name));
+        return ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, ResourceLocation.fromNamespaceAndPath(BurgerMod.MOD_ID, name));
     }
 
 }

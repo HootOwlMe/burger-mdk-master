@@ -18,7 +18,7 @@ public class SlendermanRenderer extends MobRenderer<SlendermanEntity, Slenderman
 
     @Override
     public ResourceLocation getTextureLocation(SlendermanEntity pEntity) {
-        return new ResourceLocation(BurgerMod.MOD_ID, "textures/entity/slenderman/slenderman_texture.png");
+        return ResourceLocation.fromNamespaceAndPath(BurgerMod.MOD_ID, "textures/entity/slenderman/slenderman_texture.png");
     }
 
     @Override

@@ -14,7 +14,7 @@ public class JEIBurgermodPlugin implements IModPlugin {
 
     @Override
     public ResourceLocation getPluginUid() {
-        return new ResourceLocation(BurgerMod.MOD_ID,"jei_plugin");
+        return ResourceLocation.fromNamespaceAndPath(BurgerMod.MOD_ID, "jei_plugin");
     }
 
     @Override

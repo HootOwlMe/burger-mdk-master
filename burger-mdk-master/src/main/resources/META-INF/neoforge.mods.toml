@@ -1,0 +1,28 @@
+# The name of the mod loader type to load - for regular FML @Mod mods it should be javafml
+modLoader="javafml"
+
+# A version range to match for said mod loader - for regular FML @Mod it will be the FML version. This is currently 4.
+loaderVersion="[4,)"
+
+license="MIT"
+
+[[mods]]
+modId="burgermod"
+version="0.1-1.21.1"
+displayName="Burger Mod"
+authors="HootOwlMe"
+description='''Burger.'''
+
+[[dependencies.burgermod]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.burgermod]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1]"
+    ordering="NONE"
+    side="BOTH"

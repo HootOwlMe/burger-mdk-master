@@ -5,14 +5,15 @@ import net.hootowlme.burgermod.datagen.loot.ModBlockLootTables;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.data.event.GatherDataEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 import java.util.concurrent.CompletableFuture;
 
-@Mod.EventBusSubscriber(modid = BurgerMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = BurgerMod.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class DataGenerators {
 
         @SubscribeEvent
@@ -23,20 +24,22 @@ public class DataGenerators {
             ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
             CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
 
-            generator.addProvider(event.includeServer(), new ModRecipeProvider(packOutput));
-            generator.addProvider(event.includeServer(), ModLootTableProvider.create(packOutput));
-            generator.addProvider(event.includeClient(), new ModBlockStateProvider(packOutput, existingFileHelper));
-            generator.addProvider(event.includeClient(), new ModItemModelProvider(packOutput, existingFileHelper));
+            if (event.includeServer()) {
+                event.addProvider(new ModRecipeProvider(packOutput, lookupProvider));
+                event.addProvider(ModLootTableProvider.create(packOutput, lookupProvider));
+                ModBlockTagGenerator blockTagGenerator = event.addProvider(new ModBlockTagGenerator(packOutput, lookupProvider, existingFileHelper));
+                event.addProvider(new ModItemTagGenerator(packOutput, lookupProvider, blockTagGenerator.contentsGetter(), existingFileHelper));
+                event.addProvider(new ModGlobalLootModifiersProvider(packOutput, lookupProvider));
+                event.addProvider(new ModPoiTypeTagsProvider(packOutput, lookupProvider, existingFileHelper));
+                event.addProvider(new ModWorldGenProvider(packOutput, lookupProvider));
+                event.addProvider(new ModEnchantmentProvider(packOutput, lookupProvider));
+                event.addProvider(new ModJukeboxSongProvider(packOutput, lookupProvider));
+            }
 
-            ModBlockTagGenerator blockTagGenerator = generator.addProvider(event.includeServer(),
-                    new ModBlockTagGenerator(packOutput, lookupProvider, existingFileHelper));
-
-            generator.addProvider(event.includeServer(), new ModItemTagGenerator(packOutput, lookupProvider, blockTagGenerator.contentsGetter(), existingFileHelper));
-
-            generator.addProvider(event.includeServer(), new ModGlobalLootModifiersProvider(packOutput));
-            generator.addProvider(event.includeServer(), new ModPoiTypeTagsProvider(packOutput, lookupProvider, existingFileHelper));
-
-            generator.addProvider(event.includeServer(), new ModWorldGenProvider(packOutput, lookupProvider));
+            if (event.includeClient()) {
+                event.addProvider(new ModBlockStateProvider(packOutput, existingFileHelper));
+                event.addProvider(new ModItemModelProvider(packOutput, existingFileHelper));
+            }
 
         }
 

@@ -1,0 +1,20 @@
+{
+  "anvil_cost": 10,
+  "description": {
+    "translate": "enchantment.burgermod.air_walker"
+  },
+  "max_cost": {
+    "base": 2,
+    "per_level_above_first": 2
+  },
+  "max_level": 2,
+  "min_cost": {
+    "base": 2,
+    "per_level_above_first": 2
+  },
+  "slots": [
+    "feet"
+  ],
+  "supported_items": "#minecraft:foot_armor",
+  "weight": 5
+}

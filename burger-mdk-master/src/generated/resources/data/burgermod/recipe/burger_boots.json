@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "b": {
+      "item": "burgermod:burger"
+    }
+  },
+  "pattern": [
+    "   ",
+    "b b",
+    "b b"
+  ],
+  "result": {
+    "count": 1,
+    "id": "burgermod:burger_boots"
+  }
+}

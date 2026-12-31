@@ -3,28 +3,27 @@ package net.hootowlme.burgermod.villager;
 import com.google.common.collect.ImmutableSet;
 import net.hootowlme.burgermod.BurgerMod;
 import net.hootowlme.burgermod.block.ModBlocks;
-import net.minecraft.sounds.SoundEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class ModVillagers {
 
 
     public static final DeferredRegister<PoiType> POI_TYPES =
-            DeferredRegister.create(ForgeRegistries.POI_TYPES, BurgerMod.MOD_ID);
+            DeferredRegister.create(BuiltInRegistries.POINT_OF_INTEREST_TYPE, BurgerMod.MOD_ID);
 
     public static final DeferredRegister<VillagerProfession> VILLAGER_PROFESSIONS =
-            DeferredRegister.create(ForgeRegistries.VILLAGER_PROFESSIONS, BurgerMod.MOD_ID);
+            DeferredRegister.create(BuiltInRegistries.VILLAGER_PROFESSION, BurgerMod.MOD_ID);
 
-    public static final RegistryObject<PoiType> SOUND_POI = POI_TYPES.register("sound_poi", () ->
+    public static final DeferredHolder<PoiType, PoiType> SOUND_POI = POI_TYPES.register("sound_poi", () ->
             new PoiType(ImmutableSet.copyOf(ModBlocks.BURGER_SOUND.get().getStateDefinition().getPossibleStates()), 1, 1));
 
-    public static final RegistryObject<VillagerProfession> BURGER_MASTER = VILLAGER_PROFESSIONS.register("burgermaster", () -> new VillagerProfession("burgermaster", holder -> holder.get() == SOUND_POI.get(), holder -> holder.get() == SOUND_POI.get(), ImmutableSet.of(), ImmutableSet.of(), SoundEvents.VILLAGER_WORK_FISHERMAN));
+    public static final DeferredHolder<VillagerProfession, VillagerProfession> BURGER_MASTER = VILLAGER_PROFESSIONS.register("burgermaster", () -> new VillagerProfession("burgermaster", holder -> holder.value() == SOUND_POI.get(), holder -> holder.value() == SOUND_POI.get(), ImmutableSet.of(), ImmutableSet.of(), SoundEvents.VILLAGER_WORK_FISHERMAN));
 
 
     public static void register(IEventBus eventBus) {

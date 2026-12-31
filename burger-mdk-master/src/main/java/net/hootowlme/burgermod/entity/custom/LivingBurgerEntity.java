@@ -106,9 +106,9 @@ public class LivingBurgerEntity extends Animal {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(ATTACKING,false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ATTACKING, false);
     }
 
     public void setAttacking(boolean attacking){
@@ -121,7 +121,7 @@ public class LivingBurgerEntity extends Animal {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Animal.createLivingAttributes().add(Attributes.MAX_HEALTH, 10D).add(Attributes.MOVEMENT_SPEED, 0.3D)
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 10D).add(Attributes.MOVEMENT_SPEED, 0.3D)
                 .add(Attributes.ARMOR, 0.5f).add(Attributes.ATTACK_DAMAGE,2.5f).add(Attributes.FOLLOW_RANGE,15D)
                 .add(Attributes.ATTACK_KNOCKBACK,0.5D);
 

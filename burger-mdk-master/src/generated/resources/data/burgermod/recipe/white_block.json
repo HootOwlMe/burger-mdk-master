@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "n": {
+      "item": "minecraft:white_dye"
+    }
+  },
+  "pattern": [
+    "nn",
+    "nn"
+  ],
+  "result": {
+    "count": 4,
+    "id": "burgermod:white_block"
+  }
+}

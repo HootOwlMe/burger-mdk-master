@@ -9,12 +9,12 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.generators.BlockStateProvider;
-import net.minecraftforge.client.model.generators.ConfiguredModel;
-import net.minecraftforge.client.model.generators.ModelFile;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.function.Function;
 
@@ -72,7 +72,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 blockTexture(ModBlocks.BURGER_FLOWER.get())).renderType("cutout"));
 
         simpleBlockWithItem(ModBlocks.POTTED_BURGER_FLOWER.get(), models().singleTexture("potted_burger_flower",
-                new ResourceLocation("flower_pot_cross"), "plant", blockTexture(ModBlocks.BURGER_FLOWER.get())).renderType("cutout"));
+                ResourceLocation.parse("flower_pot_cross"), "plant", blockTexture(ModBlocks.BURGER_FLOWER.get())).renderType("cutout"));
 
     }
 
@@ -87,7 +87,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         ConfiguredModel[] models = new ConfiguredModel[1];
 
         models[0] = new ConfiguredModel(models().crop(modelName + state.getValue(((TallBurgerCropBlock) block).getAgeProperty()),
-                new ResourceLocation(BurgerMod.MOD_ID, "block/" + textureName + state.getValue(((TallBurgerCropBlock) block).getAgeProperty()))).renderType("cutout"));
+                ResourceLocation.fromNamespaceAndPath(BurgerMod.MOD_ID, "block/" + textureName + state.getValue(((TallBurgerCropBlock) block).getAgeProperty()))).renderType("cutout"));
 
         return models;
     }
@@ -106,12 +106,12 @@ public class ModBlockStateProvider extends BlockStateProvider {
         ConfiguredModel[] models = new ConfiguredModel[1];
 
         models[0] = new ConfiguredModel(models().crop(modelName + state.getValue(((BurgerCropBlock) block).getAgeProperty()),
-                new ResourceLocation(BurgerMod.MOD_ID, "block/" + textureName + state.getValue(((BurgerCropBlock) block).getAgeProperty()))).renderType("cutout"));
+                ResourceLocation.fromNamespaceAndPath(BurgerMod.MOD_ID, "block/" + textureName + state.getValue(((BurgerCropBlock) block).getAgeProperty()))).renderType("cutout"));
 
         return models;
     }
 
-    private void blockWithItem(RegistryObject<Block> blockRegistryObject){
+    private void blockWithItem(DeferredHolder<Block, Block> blockRegistryObject){
         simpleBlockWithItem(blockRegistryObject.get(), cubeAll(blockRegistryObject.get()));
     }
 

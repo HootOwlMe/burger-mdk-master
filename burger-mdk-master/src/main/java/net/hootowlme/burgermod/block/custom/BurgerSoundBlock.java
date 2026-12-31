@@ -24,8 +24,8 @@ public class BurgerSoundBlock extends Block {
 
 
     @Override
-    public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos,
-                                 Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
+    protected InteractionResult useWithoutItem(BlockState pState, Level pLevel, BlockPos pPos,
+                                 Player pPlayer, BlockHitResult pHit) {
 
         SoundEvent burp = SoundEvents.PLAYER_BURP;
         pLevel.playSound(pPlayer, pPos, burp, SoundSource.BLOCKS,1f,1f);

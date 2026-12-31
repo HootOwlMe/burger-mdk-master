@@ -2,7 +2,6 @@ package net.hootowlme.burgermod.block.custom;
 
 import net.hootowlme.burgermod.item.ModItems;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
@@ -12,13 +11,12 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.SpreadingSnowyDirtBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.IPlantable;
+import net.neoforged.neoforge.common.CommonHooks;
 
 public class TallBurgerCropBlock extends CropBlock {
 
@@ -52,9 +50,9 @@ public class TallBurgerCropBlock extends CropBlock {
 
             if (currentAge < this.getMaxAge()){
 
-                float growthSpeed = getGrowthSpeed(this,pLevel,pPos);
+                float growthSpeed = CropBlock.getGrowthSpeed(pState, pLevel, pPos);
 
-                if (net.minecraftforge.common.ForgeHooks.onCropsGrowPre(pLevel,pPos,pState,pRandom.nextInt((int) (25.0F / growthSpeed) + 1) == 0)){
+                if (CommonHooks.canCropGrow(pLevel, pPos, pState, pRandom.nextInt((int) (25.0F / growthSpeed) + 1) == 0)){
 
                     if (currentAge == FIRST_STAGE_MAX_AGE){
                         if (pLevel.getBlockState(pPos.above(1)).is(Blocks.AIR)){
@@ -63,7 +61,7 @@ public class TallBurgerCropBlock extends CropBlock {
                     }else{
                         pLevel.setBlock(pPos, this.getStateForAge(currentAge + 1), 2);
                     }
-                    net.minecraftforge.common.ForgeHooks.onCropsGrowPost(pLevel, pPos, pState);
+                    CommonHooks.fireCropGrowPost(pLevel, pPos, pState);
 
                 }
 
@@ -71,11 +69,6 @@ public class TallBurgerCropBlock extends CropBlock {
 
         }
 
-    }
-
-    @Override
-    public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction facing, IPlantable plantable) {
-        return super.mayPlaceOn(state, world, pos);
     }
 
     @Override

@@ -7,6 +7,7 @@ import net.hootowlme.burgermod.enchantment.ModEnchantments;
 import net.hootowlme.burgermod.entity.ModEntities;
 import net.hootowlme.burgermod.entity.client.LivingBurgerRenderer;
 import net.hootowlme.burgermod.entity.client.SlendermanRenderer;
+import net.hootowlme.burgermod.item.ModArmorMaterials;
 import net.hootowlme.burgermod.item.ModCreativeModeTabs;
 import net.hootowlme.burgermod.item.ModItems;
 import net.hootowlme.burgermod.loot.ModLootModifiers;
@@ -16,61 +17,49 @@ import net.hootowlme.burgermod.screen.ModMenuTypes;
 import net.hootowlme.burgermod.sound.ModSounds;
 import net.hootowlme.burgermod.villager.ModVillagers;
 
-import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Position;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.effect.MobEffect;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.functions.SetAttributesFunction;
-import net.minecraft.world.ticks.TickPriority;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.entity.living.LivingFallEvent;
-import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
-import net.minecraftforge.event.server.ServerStartingEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.slf4j.Logger;
 
-import java.util.Timer;
-import java.util.TimerTask;
-import java.util.UUID;
-
-// The value here should match an entry in the META-INF/mods.toml file
+// The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(BurgerMod.MOD_ID)
 public class BurgerMod {
 
     public static final String MOD_ID = "burgermod";
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public BurgerMod() {
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+    public BurgerMod(IEventBus modEventBus) {
 
         ModCreativeModeTabs.register(modEventBus);
 
@@ -79,45 +68,43 @@ public class BurgerMod {
         ModLootModifiers.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
-        MinecraftForge.EVENT_BUS.register(this);
+        NeoForge.EVENT_BUS.register(this);
         modEventBus.addListener(this::addCreative);
+        modEventBus.addListener(this::registerCapabilities);
         ModVillagers.register(modEventBus);
         ModSounds.register(modEventBus);
         ModEntities.register(modEventBus);
-        ModEnchantments.register(modEventBus);
+        // Enchantments are datapack-loaded: generated as JSON by ModEnchantmentProvider, no registration here.
         ModBlockEntities.register(modEventBus);
         ModMenuTypes.register(modEventBus);
-        //ModRecipes.register(modEventBus);
+        ModArmorMaterials.register(modEventBus);
+        ModRecipes.register(modEventBus);
 
         //ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 
-    AttributeModifier burgerGravityDown = new AttributeModifier("burgerGravityDown", -0.04, AttributeModifier.Operation.ADDITION);
-    AttributeModifier burgerGravityUp = new AttributeModifier("burgerGravityUp", 0.04, AttributeModifier.Operation.ADDITION);
-    AttributeModifier blockReachDown = new AttributeModifier("blockReachDown", -150, AttributeModifier.Operation.ADDITION);
-    AttributeModifier blockReachUp = new AttributeModifier("blockReachUp", 150, AttributeModifier.Operation.ADDITION);
+    AttributeModifier burgerGravityDown = new AttributeModifier(ResourceLocation.fromNamespaceAndPath(MOD_ID, "burger_gravity_down"), -0.04, AttributeModifier.Operation.ADD_VALUE);
+    AttributeModifier burgerGravityUp = new AttributeModifier(ResourceLocation.fromNamespaceAndPath(MOD_ID, "burger_gravity_up"), 0.04, AttributeModifier.Operation.ADD_VALUE);
+    AttributeModifier blockReachDown = new AttributeModifier(ResourceLocation.fromNamespaceAndPath(MOD_ID, "block_reach_down"), -150, AttributeModifier.Operation.ADD_VALUE);
+    AttributeModifier blockReachUp = new AttributeModifier(ResourceLocation.fromNamespaceAndPath(MOD_ID, "block_reach_up"), 150, AttributeModifier.Operation.ADD_VALUE);
     @SubscribeEvent
-    public void PlayerTickEvent(TickEvent.PlayerTickEvent event){
+    public void PlayerTickEvent(PlayerTickEvent.Pre event){
 
-        Player player = event.player;
+        Player player = event.getEntity();
 
-        if (!event.player.level().isClientSide()){
+        if (!player.level().isClientSide()){
 
             boolean holdingBurgerSword = (player.getMainHandItem().getItem() == ModItems.BURGER_SWORD.get());
 
 
             if(holdingBurgerSword){
-                if(!player.getAttribute(ForgeMod.BLOCK_REACH.get()).hasModifier(blockReachUp)){
-                    player.getAttribute(ForgeMod.BLOCK_REACH.get()).addTransientModifier(blockReachUp);
+                if(!player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE).hasModifier(blockReachUp.id())){
+                    player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE).addTransientModifier(blockReachUp);
                 }
             }else{
-                if(player.getAttribute(ForgeMod.BLOCK_REACH.get()).hasModifier(blockReachUp)){
-                    player.getAttribute(ForgeMod.BLOCK_REACH.get()).removeModifier(blockReachUp);
+                if(player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE).hasModifier(blockReachUp.id())){
+                    player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE).removeModifier(blockReachUp.id());
                 }
-                if(player.getAttribute(ForgeMod.BLOCK_REACH.get()).hasModifier(blockReachUp)){
-                    player.getAttribute(ForgeMod.BLOCK_REACH.get()).removeModifier(blockReachUp.getId());
-                }
-
             }
 
 
@@ -132,20 +119,26 @@ public class BurgerMod {
                             && (player.getInventory().getArmor(3).getItem() == ModItems.BURGER_HELMET.get()));
 
             if(wearingBurgerSet){
-                if(!player.getAttribute(ForgeMod.ENTITY_GRAVITY.get()).hasModifier(burgerGravityDown)){
-                    player.getAttribute(ForgeMod.ENTITY_GRAVITY.get()).addTransientModifier(burgerGravityDown);
+                if(!player.getAttribute(Attributes.GRAVITY).hasModifier(burgerGravityDown.id())){
+                    player.getAttribute(Attributes.GRAVITY).addTransientModifier(burgerGravityDown);
                 }
             }else{
-                if(player.getAttribute(ForgeMod.ENTITY_GRAVITY.get()).hasModifier(burgerGravityDown)){
-                    player.getAttribute(ForgeMod.ENTITY_GRAVITY.get()).removeModifier(burgerGravityDown);
-                }
-                if(player.getAttribute(ForgeMod.ENTITY_GRAVITY.get()).hasModifier(burgerGravityDown)){
-                    player.getAttribute(ForgeMod.ENTITY_GRAVITY.get()).removeModifier(burgerGravityDown.getId());
+                if(player.getAttribute(Attributes.GRAVITY).hasModifier(burgerGravityDown.id())){
+                    player.getAttribute(Attributes.GRAVITY).removeModifier(burgerGravityDown.id());
                 }
             }
 
 
 
+        }
+
+        // Air Walker placement must be server-only. Running it on the client too
+        // predicts a block that the server may never place (crouch/position sync),
+        // and nothing ever removes a client-predicted block — scheduled ticks only
+        // fire server-side — so the client is left with ghost blocks that never expire.
+        // The client renders only what the server places/removes via block-update packets.
+        if (player.level().isClientSide()) {
+            return;
         }
 
         BlockState blockStateUnderPlayer = player.level().getBlockState(new BlockPos((int)player.getX(),(int)player.getY()-1,(int)player.getZ()));
@@ -155,7 +148,7 @@ public class BurgerMod {
         Block block2UnderPlayer = blockState2UnderPlayer.getBlock();
         Block block3UnderPlayer = blockState2UnderPlayer.getBlock();
         BlockPos location = player.blockPosition();
-        if(player.getInventory().getArmor(0).getEnchantmentLevel(ModEnchantments.AIR_WALKER.get()) > 0){
+        if(ModEnchantments.getLevel(player.level(), ModEnchantments.AIR_WALKER, player) > 0){
 
             boolean airUnderPlayer = (blockUnderPlayer == Blocks.AIR) || (blockUnderPlayer == Blocks.CAVE_AIR) || (blockUnderPlayer == Blocks.VOID_AIR);
             boolean air2UnderPlayer = (block2UnderPlayer == Blocks.AIR) || (block2UnderPlayer == Blocks.CAVE_AIR) || (block2UnderPlayer == Blocks.VOID_AIR);
@@ -214,10 +207,10 @@ public class BurgerMod {
                 if(!player.isFallFlying()){
                     if((airUnderPlayer && air2UnderPlayer) || (airWalkUnderPlayer && air2UnderPlayer) || (airWalkUnderPlayer && airWalk2UnderPlayer) || (airUnderPlayer && airWalk2UnderPlayer)){
                         if(noBlocksAroundPlayer){
-                            if(player.getInventory().getArmor(0).getEnchantmentLevel(ModEnchantments.AIR_WALKER.get()) > 1){
+                            if(ModEnchantments.getLevel(player.level(), ModEnchantments.AIR_WALKER, player) > 1){
                                 player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,2,5, true,false,false));
                             }
-                            player.level().setBlock(location.below(), ModBlocks.AIR_WALK_BLOCK.get().defaultBlockState(),1);
+                            player.level().setBlock(location.below(), ModBlocks.AIR_WALK_BLOCK.get().defaultBlockState(), Block.UPDATE_ALL);
                         }
                     }
                 }
@@ -225,6 +218,17 @@ public class BurgerMod {
         }
     }
 
+    @SubscribeEvent
+    public void onFuelBurnTime(FurnaceFuelBurnTimeEvent event) {
+        if (event.getItemStack().is(ModItems.GREASE.get())) {
+            event.setBurnTime(800);
+        }
+    }
+
+    public void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.ADVANCED_ANVIL_BE.get(),
+                (blockEntity, side) -> blockEntity.getItemHandler());
+    }
 
 
 
@@ -232,36 +236,39 @@ public class BurgerMod {
     private void commonSetup(final FMLCommonSetupEvent event) {
 
         event.enqueueWork(() -> {
-            ((FlowerPotBlock) Blocks.FLOWER_POT).addPlant(ModBlocks.BURGER_FLOWER.getId(), ModBlocks.POTTED_BURGER_FLOWER);
+            ((FlowerPotBlock) Blocks.FLOWER_POT).addPlant(ModBlocks.BURGER_FLOWER.getId(), ModBlocks.BURGER_FLOWER);
         });
 
     }
 
-    // Add the example block item to the building blocks tab
-    private void addCreative(BuildCreativeModeTabContentsEvent event) {
+    // Add the example items to the ingredients tab (registered on the mod bus in the constructor)
+    public void addCreative(BuildCreativeModeTabContentsEvent event) {
 
         if(event.getTabKey() == CreativeModeTabs.INGREDIENTS){
-            event.accept(ModItems.BURGER);
-            event.accept(ModItems.FRIES);
+            event.accept(ModItems.BURGER.get());
+            event.accept(ModItems.FRIES.get());
         }
     }
 
-    // You can use SubscribeEvent and let the Event Bus discover methods to call
+    // You can use SubscribeEvent and let the Event Bus discover methods like this
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
 
     }
 
-    // You can use EventBusSubscriber to automatically register all static methods in the class annotated with @SubscribeEvent
-    @Mod.EventBusSubscriber(modid = MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    // EventBusSubscriber static methods for client setup
+    @EventBusSubscriber(modid = MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ClientModEvents {
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event){
             EntityRenderers.register(ModEntities.LIVING_BURGER.get(), LivingBurgerRenderer::new);
             EntityRenderers.register(ModEntities.SLENDERMAN.get(), SlendermanRenderer::new);
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.AIR_WALK_BLOCK.get(), RenderType.translucent());
-            MenuScreens.register(ModMenuTypes.ADVANCED_ANVIL_MENU.get(), AdvancedAnvilScreen::new);
         }
 
+        @SubscribeEvent
+        public static void registerMenuScreens(RegisterMenuScreensEvent event) {
+            event.register(ModMenuTypes.ADVANCED_ANVIL_MENU.get(), AdvancedAnvilScreen::new);
+        }
     }
 }

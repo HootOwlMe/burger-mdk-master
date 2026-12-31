@@ -1,11 +1,12 @@
 package net.hootowlme.burgermod.datagen.loot;
 
-import net.hootowlme.burgermod.BurgerMod;
 import net.hootowlme.burgermod.block.ModBlocks;
 import net.hootowlme.burgermod.block.custom.BurgerCropBlock;
 import net.hootowlme.burgermod.block.custom.TallBurgerCropBlock;
 import net.hootowlme.burgermod.item.ModItems;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
@@ -18,21 +19,22 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
-import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
 import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.Set;
 
 public class ModBlockLootTables extends BlockLootSubProvider {
 
-    public ModBlockLootTables() {
-        super(Set.of(), FeatureFlags.REGISTRY.allFlags());
+    private final HolderLookup.Provider registries;
+
+    public ModBlockLootTables(HolderLookup.Provider registries) {
+        super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
+        this.registries = registries;
     }
 
     @Override
@@ -88,11 +90,6 @@ public class ModBlockLootTables extends BlockLootSubProvider {
         this.add(ModBlocks.TALL_BURGER_CROP.get(), createCropDrops(ModBlocks.TALL_BURGER_CROP.get(), ModItems.BURGER.get(),
                 ModItems.TALL_BURGER_SEEDS.get(), lootitemcondition$builder2));
 
-        /*
-        LootItemCondition.Builder lootitemcondition$builder2 = LootItemBlockStatePropertyCondition.hasBlockStateProperties(ModBlocks.TALL_BURGER_CROP.get())
-                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(TallBurgerCropBlock.AGE, 4));
-
-         */
     }
 
     protected LootTable.Builder createCopperLikeOreDrops(Block pBlock, Item item) {
@@ -100,12 +97,12 @@ public class ModBlockLootTables extends BlockLootSubProvider {
                 this.applyExplosionDecay(pBlock,
                         LootItem.lootTableItem(item).apply(SetItemCountFunction
                         .setCount(UniformGenerator.between(7.0F, 9.0F)))
-                        .apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))));
+                        .apply(ApplyBonusCount.addOreBonusCount(registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE)))));
     }
 
 
     @Override
     protected Iterable<Block> getKnownBlocks(){
-        return ModBlocks.BLOCKS.getEntries().stream().map(RegistryObject::get)::iterator;
+        return new java.util.ArrayList<>(ModBlocks.BLOCKS.getEntries()).stream().map(holder -> (Block) holder.get()).collect(java.util.stream.Collectors.toList());
     }
 }

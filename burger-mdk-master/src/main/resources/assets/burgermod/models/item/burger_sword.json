@@ -1,7 +1,7 @@
 {
 
   "parent": "minecraft:item/handheld",
-  "loader": "forge:separate_transforms",
+  "loader": "neoforge:separate_transforms",
   "base": {
 
     "parent": "burgermod:item/burger_sword_3d"

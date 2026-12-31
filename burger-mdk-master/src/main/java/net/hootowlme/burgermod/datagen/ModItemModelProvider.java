@@ -13,13 +13,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.armortrim.TrimMaterial;
 import net.minecraft.world.item.armortrim.TrimMaterials;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.client.model.generators.ItemModelBuilder;
-import net.minecraftforge.client.model.generators.ItemModelProvider;
-import net.minecraftforge.client.model.generators.ModelFile;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
+import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.fml.common.Mod;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.LinkedHashMap;
 
@@ -104,7 +104,7 @@ public class ModItemModelProvider extends ItemModelProvider {
     }
 
 
-    private void trimmedArmorItem(RegistryObject<Item> itemRegistryObject) {
+    private void trimmedArmorItem(DeferredHolder<Item, Item> itemRegistryObject) {
 
         final String MOD_ID = BurgerMod.MOD_ID;
 
@@ -125,12 +125,12 @@ public class ModItemModelProvider extends ItemModelProvider {
 
                 };
 
-                String armorItemPath = "item/" + armorItem;
+                String armorItemPath = "item/" + itemRegistryObject.getId().getPath();
                 String trimPath = "trims/items/" + armorType + "_trim_" + trimMaterial.location().getPath();
                 String currentTrimName = armorItemPath + "_" + trimMaterial.location().getPath() + "_trim";
-                ResourceLocation armorItemResLoc = new ResourceLocation(MOD_ID, armorItemPath);
-                ResourceLocation trimResLoc = new ResourceLocation(trimPath);
-                ResourceLocation trimNameResLoc = new ResourceLocation(MOD_ID, currentTrimName);
+                ResourceLocation armorItemResLoc = ResourceLocation.fromNamespaceAndPath(MOD_ID, armorItemPath);
+                ResourceLocation trimResLoc = ResourceLocation.parse(trimPath);
+                ResourceLocation trimNameResLoc = ResourceLocation.fromNamespaceAndPath(MOD_ID, currentTrimName);
 
                 existingFileHelper.trackGenerated(trimResLoc, PackType.CLIENT_RESOURCES, ".png","textures");
 
@@ -142,8 +142,7 @@ public class ModItemModelProvider extends ItemModelProvider {
                             mcLoc("item/generated")).override().model(new ModelFile.UncheckedModelFile(trimNameResLoc))
                         .predicate(mcLoc("trim_type"), trimValue).end()
                         .texture("layer0",
-                                new ResourceLocation(MOD_ID,
-                                "item/" + itemRegistryObject.getId().getPath()));
+                                ResourceLocation.fromNamespaceAndPath(MOD_ID, "item/" + itemRegistryObject.getId().getPath()));
 
             });
 
@@ -152,68 +151,68 @@ public class ModItemModelProvider extends ItemModelProvider {
 
     }
 
-    public void simplerBlockItem(RegistryObject<Block> block){
+    public void simplerBlockItem(DeferredHolder<Block, Block> block){
 
-        this.withExistingParent(BurgerMod.MOD_ID + ":" + ForgeRegistries.BLOCKS.getKey(block.get()).getPath(),
-                modLoc("block/" + ForgeRegistries.BLOCKS.getKey(block.get()).getPath()));
-
-    }
-
-    public void trapdoorItem(RegistryObject<Block> block){
-        this.withExistingParent(ForgeRegistries.BLOCKS.getKey(block.get()).getPath(),
-                modLoc("block/" + ForgeRegistries.BLOCKS.getKey(block.get()).getPath() + "_bottom"));
+        this.withExistingParent(BuiltInRegistries.BLOCK.getKey(block.get()).getPath(),
+                modLoc("block/" + BuiltInRegistries.BLOCK.getKey(block.get()).getPath()));
 
     }
 
-    private ItemModelBuilder simpleItem(RegistryObject<Item> item){
+    public void trapdoorItem(DeferredHolder<Block, Block> block){
+        this.withExistingParent(BuiltInRegistries.BLOCK.getKey(block.get()).getPath(),
+                modLoc("block/" + BuiltInRegistries.BLOCK.getKey(block.get()).getPath() + "_bottom"));
+
+    }
+
+    private ItemModelBuilder simpleItem(DeferredHolder<Item, Item> item){
 
         return withExistingParent(item.getId().getPath(),
-                new ResourceLocation("item/generated")).texture("layer0", new ResourceLocation(BurgerMod.MOD_ID,"item/" + item.getId().getPath()));
+                ResourceLocation.parse("item/generated")).texture("layer0", ResourceLocation.fromNamespaceAndPath(BurgerMod.MOD_ID, "item/" + item.getId().getPath()));
 
     }
 
-    public void fenceItem(RegistryObject<Block> block, RegistryObject<Block> baseBlock){
+    public void fenceItem(DeferredHolder<Block, Block> block, DeferredHolder<Block, Block> baseBlock){
 
-        this.withExistingParent(ForgeRegistries.BLOCKS.getKey(block.get()).getPath(),mcLoc("block/fence_inventory"))
-                .texture("texture", new ResourceLocation(BurgerMod.MOD_ID, "block/" + ForgeRegistries.BLOCKS.getKey(baseBlock.get()).getPath()));
-
-    }
-
-    public void buttonItem(RegistryObject<Block> block, RegistryObject<Block> baseBlock){
-
-        this.withExistingParent(ForgeRegistries.BLOCKS.getKey(block.get()).getPath(),mcLoc("block/button_inventory"))
-                .texture("texture", new ResourceLocation(BurgerMod.MOD_ID, "block/" + ForgeRegistries.BLOCKS.getKey(baseBlock.get()).getPath()));
+        this.withExistingParent(BuiltInRegistries.BLOCK.getKey(block.get()).getPath(),mcLoc("block/fence_inventory"))
+                .texture("texture", ResourceLocation.fromNamespaceAndPath(BurgerMod.MOD_ID, "block/" + BuiltInRegistries.BLOCK.getKey(baseBlock.get()).getPath()));
 
     }
 
-    private ItemModelBuilder handheldItem(RegistryObject<Item> item){
+    public void buttonItem(DeferredHolder<Block, Block> block, DeferredHolder<Block, Block> baseBlock){
+
+        this.withExistingParent(BuiltInRegistries.BLOCK.getKey(block.get()).getPath(),mcLoc("block/button_inventory"))
+                .texture("texture", ResourceLocation.fromNamespaceAndPath(BurgerMod.MOD_ID, "block/" + BuiltInRegistries.BLOCK.getKey(baseBlock.get()).getPath()));
+
+    }
+
+    private ItemModelBuilder handheldItem(DeferredHolder<Item, Item> item){
 
         return withExistingParent(item.getId().getPath(),
-        new ResourceLocation("item/handheld")).texture("layer0",
-                new ResourceLocation(BurgerMod.MOD_ID,"item/" + item.getId().getPath()));
+        ResourceLocation.parse("item/handheld")).texture("layer0",
+                ResourceLocation.fromNamespaceAndPath(BurgerMod.MOD_ID, "item/" + item.getId().getPath()));
 
     }
 
-    public void wallItem(RegistryObject<Block> block, RegistryObject<Block> baseBlock){
+    public void wallItem(DeferredHolder<Block, Block> block, DeferredHolder<Block, Block> baseBlock){
 
-        this.withExistingParent(ForgeRegistries.BLOCKS.getKey(block.get()).getPath(),mcLoc("block/wall_inventory"))
-                .texture("wall", new ResourceLocation(BurgerMod.MOD_ID, "block/" + ForgeRegistries.BLOCKS.getKey(baseBlock.get()).getPath()));
+        this.withExistingParent(BuiltInRegistries.BLOCK.getKey(block.get()).getPath(),mcLoc("block/wall_inventory"))
+                .texture("wall", ResourceLocation.fromNamespaceAndPath(BurgerMod.MOD_ID, "block/" + BuiltInRegistries.BLOCK.getKey(baseBlock.get()).getPath()));
 
     }
 
 
-    private ItemModelBuilder simpleBlockItemBlockTexture(RegistryObject<Block> item){
+    private ItemModelBuilder simpleBlockItemBlockTexture(DeferredHolder<Block, Block> item){
 
         return withExistingParent(item.getId().getPath(),
-                new ResourceLocation("item/generated")).texture("layer0", new ResourceLocation(BurgerMod.MOD_ID,"block/" + item.getId().getPath()));
+                ResourceLocation.parse("item/generated")).texture("layer0", ResourceLocation.fromNamespaceAndPath(BurgerMod.MOD_ID, "block/" + item.getId().getPath()));
 
     }
 
 
-    private ItemModelBuilder simpleBlockItem(RegistryObject<Block> item){
+    private ItemModelBuilder simpleBlockItem(DeferredHolder<Block, Block> item){
 
         return withExistingParent(item.getId().getPath(),
-                new ResourceLocation("item/generated")).texture("layer0", new ResourceLocation(BurgerMod.MOD_ID,"item/" + item.getId().getPath()));
+                ResourceLocation.parse("item/generated")).texture("layer0", ResourceLocation.fromNamespaceAndPath(BurgerMod.MOD_ID, "item/" + item.getId().getPath()));
 
     }
 

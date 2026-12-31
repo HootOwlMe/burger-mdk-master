@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "burgermod:burger_seeds"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "burgermod:burger_button"
+  }
+}
