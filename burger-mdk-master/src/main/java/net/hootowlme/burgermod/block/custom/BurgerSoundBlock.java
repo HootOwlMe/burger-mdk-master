@@ -29,7 +29,9 @@ public class BurgerSoundBlock extends Block {
 
         SoundEvent burp = SoundEvents.PLAYER_BURP;
         pLevel.playSound(pPlayer, pPos, burp, SoundSource.BLOCKS,1f,1f);
-        pPlayer.getFoodData().setFoodLevel(pPlayer.getFoodData().getFoodLevel() + 2);
+        if (!pLevel.isClientSide()) {
+            pPlayer.getFoodData().setFoodLevel(pPlayer.getFoodData().getFoodLevel() + 2);
+        }
 
         return InteractionResult.SUCCESS;
     }

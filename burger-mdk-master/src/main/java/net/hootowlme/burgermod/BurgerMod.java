@@ -146,7 +146,7 @@ public class BurgerMod {
         BlockState blockState3UnderPlayer = player.level().getBlockState(new BlockPos((int)player.getX(),(int)player.getY()-3,(int)player.getZ()));
         Block blockUnderPlayer = blockStateUnderPlayer.getBlock();
         Block block2UnderPlayer = blockState2UnderPlayer.getBlock();
-        Block block3UnderPlayer = blockState2UnderPlayer.getBlock();
+        Block block3UnderPlayer = blockState3UnderPlayer.getBlock();
         BlockPos location = player.blockPosition();
         if(ModEnchantments.getLevel(player.level(), ModEnchantments.AIR_WALKER, player) > 0){
 

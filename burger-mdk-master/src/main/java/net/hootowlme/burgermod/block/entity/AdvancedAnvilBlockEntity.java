@@ -110,6 +110,10 @@ public class AdvancedAnvilBlockEntity extends BlockEntity implements MenuProvide
 
     public void tick(Level pLevel, BlockPos pPos, BlockState pState) {
 
+        if (pLevel.isClientSide()) {
+            return;
+        }
+
         if(hasRecipe()){
             increaseCraftingProgress();
             setChanged(pLevel, pPos, pState);
@@ -204,16 +208,17 @@ public class AdvancedAnvilBlockEntity extends BlockEntity implements MenuProvide
 
             if (result.containsKey(key)) {
                 Integer existingValue = result.get(key);
+                int maxLevel = key.value().definition().maxLevel();
 
-                if (existingValue.equals(value)) {
+                if (existingValue.equals(value) && existingValue < maxLevel) {
 
                     result.put(key, existingValue + 1);
                 } else {
 
-                    result.put(key, Math.max(existingValue, value));
+                    result.put(key, Math.min(Math.max(existingValue, value), maxLevel));
                 }
             } else {
-                result.put(key, value);
+                result.put(key, Math.min(value, key.value().definition().maxLevel()));
             }
         }
 
@@ -231,7 +236,9 @@ public class AdvancedAnvilBlockEntity extends BlockEntity implements MenuProvide
 
     private boolean hasRecipe() {
 
-        boolean hasCraftingItem = !this.itemHandler.getStackInSlot(LEFT_INPUT_SLOT).isEmpty();
+        boolean hasCraftingItem = !this.itemHandler.getStackInSlot(LEFT_INPUT_SLOT).isEmpty()
+                && !this.itemHandler.getStackInSlot(RIGHT_INPUT_SLOT).isEmpty()
+                && this.itemHandler.getStackInSlot(COST_SLOT).is(Items.EMERALD);
 
         ItemStack result = this.itemHandler.getStackInSlot(LEFT_INPUT_SLOT);
 
