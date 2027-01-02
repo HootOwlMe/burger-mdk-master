@@ -33,28 +33,12 @@ public class AirWalkBlock extends GlassBlock {
         //pLevel.removeBlock(pPos,pIsMoving);
 
         pLevel.scheduleTick(pPos, ModBlocks.AIR_WALK_BLOCK.get(), 80, TickPriority.VERY_HIGH);
-        pLevel.scheduleTick(pPos, ModBlocks.AIR_WALK_BLOCK.get(), 81, TickPriority.VERY_HIGH);
-        pLevel.scheduleTick(pPos, ModBlocks.AIR_WALK_BLOCK.get(), 82, TickPriority.VERY_HIGH);
-        pLevel.scheduleTick(pPos, ModBlocks.AIR_WALK_BLOCK.get(), 83, TickPriority.VERY_HIGH);
-        pLevel.scheduleTick(pPos, ModBlocks.AIR_WALK_BLOCK.get(), 84, TickPriority.VERY_HIGH);
-        pLevel.scheduleTick(pPos, ModBlocks.AIR_WALK_BLOCK.get(), 85, TickPriority.VERY_HIGH);
-        pLevel.scheduleTick(pPos, ModBlocks.AIR_WALK_BLOCK.get(), 86, TickPriority.VERY_HIGH);
-        pLevel.scheduleTick(pPos, ModBlocks.AIR_WALK_BLOCK.get(), 87, TickPriority.VERY_HIGH);
-        pLevel.scheduleTick(pPos, ModBlocks.AIR_WALK_BLOCK.get(), 88, TickPriority.VERY_HIGH);
-        pLevel.scheduleTick(pPos, ModBlocks.AIR_WALK_BLOCK.get(), 89, TickPriority.VERY_HIGH);
-        pLevel.scheduleTick(pPos, ModBlocks.AIR_WALK_BLOCK.get(), 90, TickPriority.VERY_HIGH);
 
     }
 
 
     @Override
     public void tick(BlockState pState, ServerLevel pLevel, BlockPos pPos, RandomSource pRandom) {
-
-        if(pLevel.isClientSide()){
-            if(pLevel.getBlockState(pPos).is(ModBlocks.AIR_WALK_BLOCK.get())){
-                pLevel.scheduleTick(pPos, ModBlocks.AIR_WALK_BLOCK.get(),0, TickPriority.HIGH);
-            }
-        }
 
         pLevel.removeBlock(pPos,true);
 

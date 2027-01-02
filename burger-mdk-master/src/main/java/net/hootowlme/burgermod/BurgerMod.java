@@ -87,7 +87,7 @@ public class BurgerMod {
         ModEnchantments.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModMenuTypes.register(modEventBus);
-        //ModRecipes.register(modEventBus);
+        ModRecipes.register(modEventBus);
 
         //ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
@@ -98,6 +98,13 @@ public class BurgerMod {
     AttributeModifier blockReachUp = new AttributeModifier("blockReachUp", 150, AttributeModifier.Operation.ADDITION);
     @SubscribeEvent
     public void PlayerTickEvent(TickEvent.PlayerTickEvent event){
+
+        // Server-authoritative: placing trail blocks on the client too would
+        // create client-predicted blocks that never expire (block ticks only
+        // fire server-side) and would never receive a removal packet.
+        if (event.player.level().isClientSide()) {
+            return;
+        }
 
         Player player = event.player;
 
@@ -114,10 +121,6 @@ public class BurgerMod {
                 if(player.getAttribute(ForgeMod.BLOCK_REACH.get()).hasModifier(blockReachUp)){
                     player.getAttribute(ForgeMod.BLOCK_REACH.get()).removeModifier(blockReachUp);
                 }
-                if(player.getAttribute(ForgeMod.BLOCK_REACH.get()).hasModifier(blockReachUp)){
-                    player.getAttribute(ForgeMod.BLOCK_REACH.get()).removeModifier(blockReachUp.getId());
-                }
-
             }
 
 
@@ -139,9 +142,6 @@ public class BurgerMod {
                 if(player.getAttribute(ForgeMod.ENTITY_GRAVITY.get()).hasModifier(burgerGravityDown)){
                     player.getAttribute(ForgeMod.ENTITY_GRAVITY.get()).removeModifier(burgerGravityDown);
                 }
-                if(player.getAttribute(ForgeMod.ENTITY_GRAVITY.get()).hasModifier(burgerGravityDown)){
-                    player.getAttribute(ForgeMod.ENTITY_GRAVITY.get()).removeModifier(burgerGravityDown.getId());
-                }
             }
 
 
@@ -153,7 +153,7 @@ public class BurgerMod {
         BlockState blockState3UnderPlayer = player.level().getBlockState(new BlockPos((int)player.getX(),(int)player.getY()-3,(int)player.getZ()));
         Block blockUnderPlayer = blockStateUnderPlayer.getBlock();
         Block block2UnderPlayer = blockState2UnderPlayer.getBlock();
-        Block block3UnderPlayer = blockState2UnderPlayer.getBlock();
+        Block block3UnderPlayer = blockState3UnderPlayer.getBlock();
         BlockPos location = player.blockPosition();
         if(player.getInventory().getArmor(0).getEnchantmentLevel(ModEnchantments.AIR_WALKER.get()) > 0){
 
@@ -217,7 +217,7 @@ public class BurgerMod {
                             if(player.getInventory().getArmor(0).getEnchantmentLevel(ModEnchantments.AIR_WALKER.get()) > 1){
                                 player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,2,5, true,false,false));
                             }
-                            player.level().setBlock(location.below(), ModBlocks.AIR_WALK_BLOCK.get().defaultBlockState(),1);
+                            player.level().setBlock(location.below(), ModBlocks.AIR_WALK_BLOCK.get().defaultBlockState(), 3);
                         }
                     }
                 }

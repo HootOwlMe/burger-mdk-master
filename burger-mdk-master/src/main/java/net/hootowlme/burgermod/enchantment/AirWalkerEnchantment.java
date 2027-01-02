@@ -15,6 +15,7 @@ public class AirWalkerEnchantment extends Enchantment {
         return pLevel * 2;
     }
 
+    @Override
     public int getMaxCost(int pEnchantmentLevel) {
         return this.getMinCost(pEnchantmentLevel) + 2;
     }

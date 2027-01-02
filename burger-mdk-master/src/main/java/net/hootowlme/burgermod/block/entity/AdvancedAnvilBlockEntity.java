@@ -131,10 +131,14 @@ public class AdvancedAnvilBlockEntity extends BlockEntity implements MenuProvide
 
     public void tick(Level pLevel, BlockPos pPos, BlockState pState) {
 
+        if (pLevel.isClientSide()) {
+            return;
+        }
+
         if(hasRecipe()){
             increaseCraftingProgress();
             setChanged(pLevel, pPos, pState);
-            if(progresssFinished()){
+            if(progressFinished()){
                 craftItem();
                 resetProgress();
             }
@@ -230,27 +234,24 @@ public class AdvancedAnvilBlockEntity extends BlockEntity implements MenuProvide
 
             if (result.containsKey(key)) {
                 Integer existingValue = result.get(key);
+                int maxLevel = key.getMaxLevel();
 
-                if (existingValue.equals(value)) {
+                if (existingValue.equals(value) && existingValue < maxLevel) {
 
                     result.put(key, existingValue + 1);
                 } else {
 
-                    result.put(key, Math.max(existingValue, value));
+                    result.put(key, Math.min(Math.max(existingValue, value), maxLevel));
                 }
             } else {
-                result.put(key, value);
+                result.put(key, Math.min(value, key.getMaxLevel()));
             }
         }
 
         return result;
     }
 
-    private boolean isEnchantedBook(ItemStack item, Enchantment enchantment, int level){
-        return item.areShareTagsEqual(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment,level)));
-    }
-
-    private boolean progresssFinished() {
+    private boolean progressFinished() {
         return progress >= maxProgress;
     }
 
@@ -263,7 +264,9 @@ public class AdvancedAnvilBlockEntity extends BlockEntity implements MenuProvide
 
 
         //boolean hasCraftingItem = this.itemHandler.getStackInSlot(LEFT_INPUT_SLOT).getItem() == ModItems.BURGER_SWORD.get();
-        boolean hasCraftingItem = !this.itemHandler.getStackInSlot(LEFT_INPUT_SLOT).isEmpty();
+        boolean hasCraftingItem = !this.itemHandler.getStackInSlot(LEFT_INPUT_SLOT).isEmpty()
+                && !this.itemHandler.getStackInSlot(RIGHT_INPUT_SLOT).isEmpty()
+                && this.itemHandler.getStackInSlot(COST_SLOT).is(Items.EMERALD);
 
         //ItemStack result = new ItemStack(ModItems.BURGER_SWORD.get());
         ItemStack result = this.itemHandler.getStackInSlot(LEFT_INPUT_SLOT);
